@@ -76,7 +76,7 @@ Lets users switch between, search and close their open browser tabs, and search 
 - scripting: show the switcher on pages that were already open when the extension was installed or updated.
 - storage: save your settings, the recent-tabs order and the preview thumbnails locally.
 - bookmarks: read your bookmarks for bookmark search (read-only; bookmarks are never changed).
-- favicon: show site icons on bookmark and tab cards.
+- favicon: Used to display website icons on the bookmark and tab cards in the switcher and in bookmark search. The Bookmarks API does not include icons, so the extension reads them from the browser's own local favicon cache. No network requests are made and no data is collected or sent anywhere.
 - Host permission (<all_urls>): needed to draw the switcher on the page you're viewing and to capture the visible tab as a preview thumbnail. Page content is never read, stored or sent anywhere.
 
 ## Data usage

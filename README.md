@@ -220,9 +220,9 @@ Browsers only let extensions take a screenshot of the tab that's **visible right
 - shortly after you switch to a tab,
 - when a page finishes loading or changes its address (for example in single-page apps),
 - when you come back to a window,
-- the moment you press <kbd>Alt</kbd>, so the tab you're leaving is always up to date.
+- the moment you press <kbd>Alt</kbd>, so the tab you're leaving is up to date.
 
-Each preview is a small JPEG kept in the extension's local storage (up to 200, about 5 MB in total). It stays cached until you use that tab, then is refreshed.
+Each preview is a small JPEG kept in the extension's local storage (up to 200, about 5 MB in total). When you come back to a tab, its preview is retaken only if it's older than your **Refresh previews** setting (10 seconds, 30 seconds or 1 minute) or the page's address changed.
 
 > [!TIP]
 > **Settings → Capture all previews now** quickly shows each open tab once to take its picture, then puts everything back exactly as it was: the same tab in front in every window, the same focused window, the same recent-tabs order, and unloaded tabs are unloaded again. Press any switcher shortcut to stop it.
@@ -247,6 +247,7 @@ Open Settings by clicking the extension's icon in the toolbar. Every change is s
 | Panel opacity | 30 to 100% (when translucent) | 75% |
 | Background dim | None, Light, Medium, Strong | Medium |
 | Corner style | Square, Rounded, Extra round | Rounded |
+| Animations | On / Off. Off: the switcher appears instantly with no fade, hover effect or smooth scrolling | On |
 
 ### Display
 
@@ -254,6 +255,7 @@ Open Settings by clicking the extension's icon in the toolbar. Every change is s
 | --- | --- | --- |
 | Tabs in the switcher | **Auto** (one row, as many as fit), **Auto · 2 rows**, **Auto · 3 rows**, or at most 4 / 6 / 8 / 10 / 12 | Auto |
 | Show previews | On / Off | On |
+| Refresh previews | Every 10 seconds, 30 seconds or minute | 30 seconds |
 | Card size | 70 to 150% | 100% |
 | Hide internal pages | Hides `chrome://`, `edge://`, `brave://`, `about:` and similar pages | Off |
 
@@ -267,6 +269,10 @@ Open Settings by clicking the extension's icon in the toolbar. Every change is s
 | Use the bookmark hotkey on web pages | On / Off | On |
 
 Settings are stored with `chrome.storage.sync`, so they follow you to other computers where you're signed in to the browser.
+
+### Reset
+
+**Reset extension** (at the bottom of the Tab Switcher page) puts everything back the way it was on first install: all settings return to their defaults, saved previews are deleted and the setup opens again. It asks for confirmation first. Keyboard shortcuts are kept, because browsers don't let extensions change them; reset those at `chrome://extensions/shortcuts`.
 
 ---
 
@@ -337,7 +343,7 @@ Pick different keys in Settings, or turn off *Use the hotkey on web pages* and s
 <details>
 <summary><b>How do I see the setup again?</b></summary>
 
-Settings → *Run setup again*.
+Settings → *Run setup again*. To also start over with default settings, use Settings → *Reset extension*.
 </details>
 
 ---
@@ -354,7 +360,8 @@ Works in Google Chrome and other Chromium-based browsers (Microsoft Edge, Brave,
 Visual-Tab-Switcher/
 ├── manifest.json        Extension manifest (Manifest V3)
 ├── background.js        Service worker: recent-tabs order, preview capture, shortcuts, messaging
-├── content.js           The switcher overlay, search and bookmark UI (closed shadow DOM, styles inlined)
+├── content.js           Tiny loader on every page: modifier keys, F2/F4, messages (~7 KB)
+├── ui.js                The switcher, search and bookmark UI, loaded on demand (closed shadow DOM, styles inlined)
 ├── settings.html / .js  Settings page with live style preview
 ├── welcome.html / .js   Guided first-time setup (also shown once after updating from 0.1)
 ├── icons/               Extension icons (16, 48, 128 px)
@@ -364,7 +371,8 @@ Visual-Tab-Switcher/
 ### How it works
 
 - **`background.js`** keeps the most-recently-used tab order (in `chrome.storage.session`), captures preview thumbnails, scales them down to 480 px wide and stores each one under its own key in `chrome.storage.local`. A capture queue keeps within Chrome's limit of two screenshots per second, and every capture is checked so it's never saved under the wrong tab.
-- **`content.js`** runs on every page at `document_start`, but only listens for keys until you open the switcher. The overlay is built on demand inside a **closed shadow root**, so page styles and scripts can't affect it. It opens with titles only and then requests previews for the cards actually on screen.
+- **`content.js`** is a ~7 KB loader that runs on every page. It only tracks the modifier keys, catches <kbd>F2</kbd> / <kbd>F4</kbd> and answers the background. Settings are read once the page is idle, and it only listens for settings changes, never for preview writes.
+- **`ui.js`** holds the actual switcher. It's imported the first time it's needed, or as soon as <kbd>Alt</kbd> is pressed so it's ready before <kbd>Q</kbd>. The overlay is built inside a **closed shadow root**, so page styles and scripts can't affect it. It opens with titles only and then requests previews for the cards on screen; those are freed 30 seconds after it closes.
 - The extension's own pages (Settings and setup) load `content.js` directly, so the shortcuts work there too.
 
 ---
@@ -387,22 +395,15 @@ There's no build step: the folder is the extension.
 
 ## Changelog
 
-### 0.2.0
+The full history is in **[CHANGELOG.md](CHANGELOG.md)**.
 
-- Complete rewrite with a modern, Windows 11-inspired design.
-- Hover no longer moves the selection; it brightens the card and shows ✕.
-- Recent tabs from **all windows**, with window badges.
-- Fixed card size; one, two or three rows; nothing cut off.
-- <kbd>F2</kbd> search with grid results and scrolling; <kbd>F2</kbd> from the switcher searches the current window.
-- <kbd>F4</kbd> bookmark search in bookmark-bar order, folder cards, <kbd>Tab</kbd> completion and `/Folder/name` syntax.
-- Much more reliable previews: capture queue, retries, wrong-tab protection, capture on <kbd>Alt</kbd> press, up to 200 cached, and *Capture all previews now*.
-- Style options with live preview: theme, accent, translucent panel, dim, corners, hints, title position.
-- Guided first-time setup (shown once to people updating from 0.1).
-- Large speed and memory improvements.
-
-### 0.1
-
-- First public version.
+**0.2.0** is a complete rewrite:
+- a Windows 11-inspired design,
+- recent tabs from all windows, and hover that never moves the selection,
+- grid search and bookmark folders with <kbd>Tab</kbd> completion,
+- much more reliable previews, with *Capture all*,
+- style options with a live preview,
+- a guided setup.
 
 ---
 

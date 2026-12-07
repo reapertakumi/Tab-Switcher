@@ -42,6 +42,22 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { color-scheme: light; }
     body.dark { color-scheme: dark; }
+
+    /* Slim scrollbar with no white track: transparent track over the page
+       background, a thin grey thumb that matches the theme. */
+    html {
+      background: #f3f3f3;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 0, 0, .28) transparent;
+    }
+    html.dark {
+      color-scheme: dark;
+      background: #202020;
+      scrollbar-color: rgba(255, 255, 255, .22) transparent;
+    }
+    html:hover { scrollbar-color: rgba(0, 0, 0, .42) transparent; }
+    html.dark:hover { scrollbar-color: rgba(255, 255, 255, .34) transparent; }
+    * { scrollbar-width: thin; }
     body {
       font: 14px/1.43 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;

@@ -56,6 +56,7 @@ function applyLook() {
   const dark = settings.theme === 'dark' ||
     (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.body.classList.toggle('dark', dark);
+  document.documentElement.classList.toggle('dark', dark); // page scrollbar follows the theme
   document.documentElement.style.setProperty('--accent', settings.highlightColor);
   updatePreview(dark);
 }
